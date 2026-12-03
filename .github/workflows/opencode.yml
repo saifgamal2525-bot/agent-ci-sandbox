@@ -1,0 +1,25 @@
+name: opencode-trial
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Task for OpenCode
+        required: true
+        default: Add a docstring to every function in tree.py.
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  opencode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anomalyco/opencode/github@latest
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          model: opencode/big-pickle
+          use_github_token: true
+          prompt: ${{ inputs.prompt }}
