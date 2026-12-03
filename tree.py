@@ -1,10 +1,12 @@
 def depth(node):
+    """Return the depth of a binary tree, or 0 if the tree is empty."""
     if node is None:
         return 0
     return 1 + max(depth(node["left"]), depth(node["right"]))
 
 
 def count_leaves(node):
+    """Return the number of leaf nodes in a binary tree."""
     if node is None:
         return 0
     if node["left"] is None and node["right"] is None:
