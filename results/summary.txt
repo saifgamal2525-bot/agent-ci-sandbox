@@ -1,0 +1,4 @@
+particle-ai/particle-1:free | 122s | {"ts":"2026-12-04T06:03:16.116Z","type":"error","message":"Failed to create stream: inference request failed: failed to generate stream from OpenRouter: failed 
+nvidia/nemotron-3-ultra-550b-a55b:free | 2s | {"ts":"2026-12-04T06:03:18.148Z","type":"error","message":"Insufficient balance. Your Cline Credits balance is $0.00 (Request ID: OEgsUjKbNKDXRUuYMuPimluxKjSMZk
+nvidia/nemotron-3-ultra-550b-a55b | 2s | {"ts":"2026-12-04T06:03:20.207Z","type":"error","message":"Insufficient balance. Your Cline Credits balance is $0.00 (Request ID: hfoTxiEvQlbOJKmXdqvEowfKUScmVF
+reflection/beam-1.0-501b-a23b | 2s | {"ts":"2026-12-04T06:03:22.479Z","type":"error","message":"model not supported (Request ID: ylqQXZqzNQxDtnBmlDZDQpKiTQsXzQRM)"} 
