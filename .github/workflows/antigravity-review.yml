@@ -1,0 +1,59 @@
+name: antigravity-review
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base ref to diff against
+        required: true
+        default: main
+      head:
+        description: Branch or ref to review
+        required: true
+        default: main
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.head || github.head_ref || github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Antigravity SDK
+        run: pip install google-antigravity==0.1.7
+      - name: Run Antigravity SDK review
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BASE: ${{ inputs.base || github.base_ref || 'main' }}
+        run: python review_agent.py "$BASE" HEAD
+      - name: Show review
+        if: always()
+        run: cat code_review.md || true
+      - name: Publish review to a branch
+        if: always()
+        run: |
+          git config user.name "opencode-bot"
+          git config user.email "opencode-bot@users.noreply.github.com"
+          git checkout -b "antigravity-review-${{ github.run_id }}"
+          git add -f code_review.md
+          git commit -m "Antigravity SDK review ${{ github.run_id }}" || true
+          git push origin "HEAD:antigravity-review-${{ github.run_id }}" || echo "push failed"
+      - name: Comment the review on the PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let body = 'Antigravity SDK review produced no output.';
+            try { body = fs.readFileSync('code_review.md','utf8'); } catch (e) {}
+            const n = context.payload.pull_request ? context.payload.pull_request.number : 1;
+            await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: n, body: body.slice(0, 60000) });
