@@ -35,7 +35,7 @@ jobs:
       - name: Sweep the OpenRouter free model list
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          MODELS: ${{ inputs.models || 'particle-ai/particle-1:free,nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-super-vl:free' }}
+          MODELS: ${{ inputs.models || '~recursive/flint-latest:free,recursive/flint-v1.1:free' }}
           PROMPT: ${{ inputs.prompt || 'Add a docstring to every function in tree.py.' }}
         run: |
           for m in $(echo "$MODELS" | tr ',' ' '); do
