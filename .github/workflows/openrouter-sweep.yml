@@ -7,7 +7,7 @@ on:
       models:
         description: Comma-separated OpenRouter model ids
         required: true
-        default: particle-ai/particle-1:free,nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-super-vl:free
+        default: '~recursive/flint-latest:free,recursive/flint-v1.1:free'
       prompt:
         description: Task for Cline
         required: true
