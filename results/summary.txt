@@ -1,0 +1,12 @@
+recursive/flint-v1.1:free | 53s | 
+scaledown/toolcall:free | 86s | {"ts":"2026-12-04T05:37:09.037Z","type":"error","message":"error code: 502"} 
+baidu/ernie-5.5-flash-preview:free | 15s | 
+liquid/lfm-3-1.7b:free | 11s | 
+particle-ai/particle-1:free | 76s | {"ts":"2026-12-04T05:38:52.612Z","type":"error","message":"Failed to create stream: inference request failed: failed to generate stream from OpenRouter: failed 
+nvidia/nemotron-3.5-super-vl:free | 3s | {"ts":"2026-12-04T05:38:55.059Z","type":"error","message":"Insufficient balance. Your Cline Credits balance is $0.00 (Request ID: KxvyESvtpVFGmqVrtpQixtKPpskSAX
+nvidia/nemotron-3.5-lightning:free | 2s | {"ts":"2026-12-04T05:38:57.458Z","type":"error","message":"Insufficient balance. Your Cline Credits balance is $0.00 (Request ID: uujVLPepBdXmxOGlhHQpkknYSuYDSY
+nvidia/nemotron-3-ultra-550b-a55b:free | 3s | {"ts":"2026-12-04T05:39:00.018Z","type":"error","message":"Insufficient balance. Your Cline Credits balance is $0.00 (Request ID: zMnrTWFKAHjcXkXamZCduXrKJmFwWX
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free | 2s | {"ts":"2026-12-04T05:39:02.552Z","type":"error","message":"Insufficient balance. Your Cline Credits balance is $0.00 (Request ID: dNWiCZwaeVsowrtPvkPTRgapOFuWsS
+google/gemma-4-26b-a4b-it:free | 3s | {"ts":"2026-12-04T05:39:05.050Z","type":"error","message":"model not supported (Request ID: mMkQLDFICShinUePjlImrfdQlgMUAMGv)"} 
+google/gemma-4-31b-it:free | 2s | {"ts":"2026-12-04T05:39:07.564Z","type":"error","message":"model not supported (Request ID: mBUztCaUrysllNuXfadeuBOwwJoSmNbi)"} 
+reflection/beam-1.0-501b-a23b | 3s | {"ts":"2026-12-04T05:39:09.969Z","type":"error","message":"model not supported (Request ID: RZeywteCqEMMBXDRxYtjJagMscWZBOpD)"} 

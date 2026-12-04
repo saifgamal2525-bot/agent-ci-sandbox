@@ -1,0 +1,1 @@
+Submission recorded (verified): Added a docstring to each function in tree.py. The file contained two functions: `depth` and `count_leaves`. Both were updated with triple-quoted docstrings describing their purpose, arguments, and return values. Verified by reading the file after edits; the content now includes proper docstrings before each function body.
