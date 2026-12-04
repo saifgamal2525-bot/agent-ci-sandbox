@@ -1,0 +1,22 @@
+# One-off challenger benchmark for the debate-review build: runs
+# .github/benchmark/challenger_bench.py against four free OpenRouter models on
+# push to that file, or on manual dispatch. Uses the sandbox OpenRouter secret;
+# the script checks the key's remaining free allowance before spending.
+name: challenger-bench
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/benchmark/**'
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run challenger benchmark
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 .github/benchmark/challenger_bench.py
