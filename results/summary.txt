@@ -1,0 +1,1 @@
+particle-ai/particle-1:free | 55s | {"ts":"2026-12-04T06:06:11.372Z","type":"error","message":"Failed to create stream: inference request failed: failed to generate stream from OpenRouter: failed 
