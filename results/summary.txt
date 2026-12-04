@@ -1,0 +1,4 @@
+particle-ai/particle-1:free | 102s | 
+nvidia/nemotron-3-ultra-550b-a55b:free | 3s | {"ts":"2026-12-04T05:59:19.523Z","type":"error","message":"Insufficient balance. Your Cline Credits balance is $0.00 (Request ID: RbndCRFmhNuVwNiscwmWBoQlUayfBD
+nvidia/nemotron-3-ultra-550b-a55b | 3s | {"ts":"2026-12-04T05:59:22.161Z","type":"error","message":"Insufficient balance. Your Cline Credits balance is $0.00 (Request ID: ykafLHCcfOhdHerdedVcCSWiuoaKcc
+reflection/beam-1.0-501b-a23b | 3s | {"ts":"2026-12-04T05:59:25.396Z","type":"error","message":"model not supported (Request ID: GimFCZgCXYFzJueXimtIzCEPivZSDUOT)"} 
