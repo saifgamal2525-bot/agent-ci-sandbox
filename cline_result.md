@@ -1,0 +1,1 @@
+Submission recorded (verified): Added docstrings to every function in tree.py. Both `depth()` and `count_leaves()` now have proper docstrings documenting their arguments and return values. Verified the functions still execute correctly.
