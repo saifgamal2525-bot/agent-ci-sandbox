@@ -1,0 +1,3 @@
+particle-ai/particle-1:free | 72s | {"ts":"2026-12-04T07:20:02.235Z","type":"error","message":"Provider returned error"} 
+nvidia/nemotron-3-ultra-550b-a55b:free | 29s | 
+nvidia/nemotron-3.5-super-vl:free | 17s | 
