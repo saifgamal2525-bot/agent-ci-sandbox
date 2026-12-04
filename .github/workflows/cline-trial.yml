@@ -1,0 +1,53 @@
+name: cline-trial
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Task for Cline
+        required: true
+        default: Add a docstring to every function in tree.py.
+      model:
+        description: Cline model id
+        required: true
+        default: z-ai/glm-5
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  cline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Cline CLI
+        run: npm install -g cline
+      - name: Authenticate Cline
+        env:
+          CLINE_API_KEY: ${{ secrets.CLINE_API_KEY }}
+        run: cline auth -p cline -k "$CLINE_API_KEY" -m "${{ inputs.model }}"
+      - name: Run task
+        env:
+          PROMPT: ${{ inputs.prompt }}
+        run: |
+          set -o pipefail
+          cline --json "$PROMPT" > cline_out.json 2> cline_err.log || true
+          tail -c 2000 cline_err.log || true
+      - name: Extract result
+        if: always()
+        run: |
+          jq -r 'select(.type == "run_result") | .text' cline_out.json > cline_result.md 2>/dev/null || true
+          if [ ! -s cline_result.md ]; then echo "no run_result in cline_out.json" > cline_result.md; fi
+          echo "--- result ---"; head -c 2000 cline_result.md
+      - name: Publish result to a branch
+        if: always()
+        run: |
+          git config user.name "cline-bot"
+          git config user.email "cline-bot@users.noreply.github.com"
+          git checkout -b "cline-trial-${{ github.run_id }}"
+          git add -A
+          git commit -m "Cline trial ${{ github.run_id }}" || echo "nothing to commit"
+          git push origin "HEAD:cline-trial-${{ github.run_id }}" || echo "push failed"
