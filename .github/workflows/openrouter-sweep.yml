@@ -1,7 +1,5 @@
-name: cline-openrouter-sweep
+name: openrouter-sweep
 on:
-  push:
-    branches: [openrouter-sweep]
   workflow_dispatch:
     inputs:
       models:
