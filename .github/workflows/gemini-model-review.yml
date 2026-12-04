@@ -1,0 +1,121 @@
+name: gemini-model-review
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Gemini model id (empty means the SDK default)
+        required: false
+        default: gemini-3.5-flash
+      base:
+        description: Base ref to diff against
+        required: true
+        default: main
+      head:
+        description: Branch or ref to review
+        required: true
+        default: demo/vuln-review
+      list_models:
+        description: Also dump the model list visible to this key
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.head }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Antigravity SDK
+        run: pip install google-antigravity==0.1.7
+      - name: List models visible to this key
+        if: ${{ inputs.list_models }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          curl -sS -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" -o models.json
+          echo "model count: $(jq '.models | length' models.json)"
+          jq -r '.models[] | [.name, .displayName, ((.inputTokenLimit // 0)|tostring), ((.supportedGenerationMethods // [])|join("+"))] | @tsv' models.json
+      - name: Review with the requested model
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REVIEW_MODEL: ${{ inputs.model }}
+          BASE: ${{ inputs.base }}
+        run: |
+          cat > run_review.py <<'PY'
+          import asyncio, os, sys, time
+          from google.antigravity import Agent, LocalAgentConfig, types
+          from google.antigravity.hooks import hooks, policy
+
+          BASE = sys.argv[1] if len(sys.argv) > 1 else "main"
+          HEAD = sys.argv[2] if len(sys.argv) > 2 else "HEAD"
+          MODEL = os.environ.get("REVIEW_MODEL", "").strip()
+
+          review_policies = [
+              policy.deny_all(),
+              policy.allow("view_file"),
+              policy.allow("list_directory"),
+              policy.allow("search_directory"),
+              policy.allow("find_file"),
+              policy.allow("run_command"),
+              policy.allow("finish"),
+          ]
+
+          @hooks.pre_tool_call_decide
+          async def enforce_safe_tools(data):
+              print(f"[audit] tool={data.name}", flush=True)
+              if data.name == "run_command":
+                  cmd = str(data.args.get("CommandLine", ""))
+                  if not cmd.startswith("git "):
+                      return types.HookResult(allow=False, message=f"Only git commands are allowed. Blocked: {cmd}")
+              return types.HookResult(allow=True)
+
+          async def main():
+              kwargs = dict(
+                  api_key=os.environ["GEMINI_API_KEY"],
+                  system_instructions=(
+                      "You are a code review agent. "
+                      "You review code diffs for vulnerabilities and quality issues. "
+                      "You can run git commands to inspect the diff. "
+                      "You NEVER modify files."
+                  ),
+                  policies=review_policies,
+                  hooks=[enforce_safe_tools],
+              )
+              if MODEL:
+                  kwargs["model"] = MODEL
+              config = LocalAgentConfig(**kwargs)
+              prompt = (
+                  f"Run `git diff origin/{BASE}...{HEAD}` in the repository root to get the changes on this branch. "
+                  "Review ONLY the changed code for security vulnerabilities and code quality issues. "
+                  "Report at most 5 findings, one per line, formatted as: file:line severity - issue."
+              )
+              started = time.time()
+              async with Agent(config) as agent:
+                  response = await agent.chat(prompt)
+                  text = await response.text()
+              elapsed = round(time.time() - started, 1)
+              print(f"[timing] model={MODEL or 'sdk-default'} seconds={elapsed}", flush=True)
+              print(text, flush=True)
+              with open("code_review.md", "w") as handle:
+                  handle.write(f"## Antigravity SDK review ({MODEL or 'sdk-default'})\n\n{text}\n\n_timing: {elapsed}s_\n")
+
+          asyncio.run(main())
+          PY
+          python run_review.py "$BASE" HEAD
+      - name: Publish review to a branch
+        if: always()
+        run: |
+          git config user.name "gemini-bot"
+          git config user.email "gemini-bot@users.noreply.github.com"
+          git checkout -b "gemini-review-${{ github.run_id }}"
+          git add -f code_review.md || true
+          git add -f models.json || true
+          git commit -m "Gemini model review ${{ github.run_id }}" || echo "nothing to commit"
+          git push origin "HEAD:gemini-review-${{ github.run_id }}" || echo "push failed"
