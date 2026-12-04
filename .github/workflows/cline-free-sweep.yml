@@ -30,13 +30,13 @@ jobs:
           PROMPT: ${{ inputs.prompt }}
         run: |
           mkdir -p results
-          echo "$MODELS" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$' | while read -r m; do
+          for m in $(echo "$MODELS" | tr ',' ' '); do
             slug=$(echo "$m" | tr -c 'A-Za-z0-9._-' '_')
             echo "=== $m"
             git checkout -- tree.py 2>/dev/null || true
             started=$(date +%s)
-            cline auth -p cline -k "$CLINE_API_KEY" -m "$m" > "results/$slug.auth.log" 2>&1 || true
-            cline --json "$PROMPT" > "results/$slug.out.json" 2> "results/$slug.err.log" || true
+            cline auth -p cline -k "$CLINE_API_KEY" -m "$m" > "results/$slug.auth.log" 2>&1 </dev/null || true
+            cline --json "$PROMPT" > "results/$slug.out.json" 2> "results/$slug.err.log" </dev/null || true
             elapsed=$(( $(date +%s) - started ))
             jq -r 'select(.type == "run_result") | .text' "results/$slug.out.json" > "results/$slug.result.md" 2>/dev/null || true
             if [ ! -s "results/$slug.result.md" ]; then echo "no run_result" > "results/$slug.result.md"; fi
