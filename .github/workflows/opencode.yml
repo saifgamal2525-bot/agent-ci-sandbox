@@ -6,6 +6,10 @@ on:
         description: Task for OpenCode
         required: true
         default: Add a docstring to every function in tree.py.
+      model:
+        description: OpenCode model id
+        required: true
+        default: opencode/big-pickle
 permissions:
   contents: write
   pull-requests: write
@@ -21,6 +25,6 @@ jobs:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          model: opencode/big-pickle
+          model: ${{ inputs.model }}
           use_github_token: true
           prompt: ${{ inputs.prompt }}
