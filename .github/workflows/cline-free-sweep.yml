@@ -1,0 +1,56 @@
+name: cline-free-sweep
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: Comma-separated Cline model ids to try
+        required: true
+        default: recursive/flint-v1.1:free,baidu/ernie-5.5-flash-preview:free
+      prompt:
+        description: Task for Cline
+        required: true
+        default: Add a docstring to every function in tree.py.
+permissions:
+  contents: write
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Cline CLI
+        run: npm install -g cline
+      - name: Sweep the free model list
+        env:
+          CLINE_API_KEY: ${{ secrets.CLINE_API_KEY }}
+          MODELS: ${{ inputs.models }}
+          PROMPT: ${{ inputs.prompt }}
+        run: |
+          mkdir -p results
+          echo "$MODELS" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$' | while read -r m; do
+            slug=$(echo "$m" | tr -c 'A-Za-z0-9._-' '_')
+            echo "=== $m"
+            git checkout -- tree.py 2>/dev/null || true
+            started=$(date +%s)
+            cline auth -p cline -k "$CLINE_API_KEY" -m "$m" > "results/$slug.auth.log" 2>&1 || true
+            cline --json "$PROMPT" > "results/$slug.out.json" 2> "results/$slug.err.log" || true
+            elapsed=$(( $(date +%s) - started ))
+            jq -r 'select(.type == "run_result") | .text' "results/$slug.out.json" > "results/$slug.result.md" 2>/dev/null || true
+            if [ ! -s "results/$slug.result.md" ]; then echo "no run_result" > "results/$slug.result.md"; fi
+            cp tree.py "results/$slug.tree.py" 2>/dev/null || true
+            echo "$m | ${elapsed}s | $(head -c 160 "results/$slug.err.log" | tr '\n' ' ')" >> results/summary.txt
+            echo "--- $m done in ${elapsed}s"
+          done
+          cat results/summary.txt
+      - name: Publish results to a branch
+        if: always()
+        run: |
+          git config user.name "cline-bot"
+          git config user.email "cline-bot@users.noreply.github.com"
+          git checkout -b "cline-sweep-${{ github.run_id }}"
+          git add -f results || true
+          git commit -m "Cline free sweep ${{ github.run_id }}" || echo "nothing to commit"
+          git push origin "HEAD:cline-sweep-${{ github.run_id }}" || echo "push failed"
