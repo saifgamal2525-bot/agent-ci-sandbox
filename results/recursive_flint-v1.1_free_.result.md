@@ -1,0 +1,1 @@
+Submission recorded (verified): Added docstrings to both functions in tree.py: depth(node) and count_leaves(node). Verified via AST inspection that both FunctionDef nodes have docstrings and via a Python runtime check that the functions still produce correct results (depth(None)=0, count_leaves(None)=0, and correct values on sample binary trees).
